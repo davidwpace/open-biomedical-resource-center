@@ -62,7 +62,8 @@ def manuscript_body(s):
                 raise ValueError("Unknown manuscript citation")
             return " ".join('<a href="#source-' + key + '">[' + key + ']</a>' for key in keys)
         return "<p>" + re.sub(r"\[([A-Z]\d+(?:,\s*[A-Z]\d+)*)\]", cite, e(text)) + "</p>"
-    body = '<p class="eyebrow">EoD · MANUSCRIPT DRAFT</p><h1>' + e(s["title"]) + '</h1><p>By ' + e(s["author"]) + ' · Prepared ' + e(s["prepared_on"]) + ' · Published for review ' + e(s["published_for_review_on"]) + '</p><p class="warning"><strong>PUBLIC MANUSCRIPT DRAFT — UNAPPROVED.</strong> AI-assisted; editorial approval and independent review are pending.</p>'
+    eyebrow = e(s.get("topic", "EoD").upper()) + " · MANUSCRIPT DRAFT"
+    body = '<p class="eyebrow">' + eyebrow + '</p><h1>' + e(s["title"]) + '</h1><p>By ' + e(s["author"]) + ' · Prepared ' + e(s["prepared_on"]) + ' · Published for review ' + e(s["published_for_review_on"]) + '</p><p class="warning"><strong>PUBLIC MANUSCRIPT DRAFT — UNAPPROVED.</strong> AI-assisted; editorial approval and independent review are pending.</p>'
     body += "".join(paragraph(p) for p in s["paragraphs"])
     body += '<h2>Sources and scope</h2><p>' + e(s["provenance"]) + '</p><ul>'
     for x in s["sources"]:
@@ -103,7 +104,7 @@ def render(destination):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(template(s["title"], manuscript_body(s), "../", article_path=path))
         paths.add(path)
-        entries.append(dict(slug=slug, title=s["title"], intro=s["intro"], topic="Evolution on Demand",
+        entries.append(dict(slug=slug, title=s["title"], intro=s["intro"], topic=s.get("topic", "Evolution on Demand"),
                             status="Public manuscript draft", kind="draft", path=path,
                             prepared_on=s["prepared_on"], published_on=s["published_for_review_on"]))
         lines = ["# " + s["title"], "By " + s["author"],

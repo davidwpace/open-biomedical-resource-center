@@ -47,6 +47,29 @@
           "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa1113205"
         }
       ]
+    },
+    {
+      "slug": "early-alpha-synuclein-seeding",
+      "title": "Can early α-synuclein breakdown products seed new aggregates?",
+      "topic": "Protein aggregation",
+      "intro": "An open research question about the early stages of α-synuclein disassembly.",
+      "author": "David W. Pace Sr.",
+      "prepared_on": "2026-11-28",
+      "published_for_review_on": "2026-11-28",
+      "review_url": "https://github.com/davidwpace/open-biomedical-resource-center/issues/new?template=peer_review.yml",
+      "provenance": "Prepared with AI assistance from publicly reported experiments. The early functional seeding question remains open in the published data reviewed here.",
+      "paragraphs": [
+        "Jäger and colleagues measured the size distribution of α-synuclein disassembly products at 20 minutes, 2 hours, and 16 hours. Their published functional seeding assays used material from 16-hour disassembly reactions. A functional measurement at either early time would help explain what the fragments can do while the original fibrils are breaking down. [S1]",
+        "Were earlier F65 samples ever tested for seeding alongside time-matched untreated fibrils? A source or shareable result would be welcome. If the question remains open, we’d welcome a collaborator to assess the smallest follow-up comparison. [S1]",
+        "We also welcome suggestions on making the Resource Center easier to navigate and use, including how readers find sources, offer corrections, or express interest in collaborating."
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "label": "Jäger et al., The EMBO Journal (2025), Figures 3–5 and Methods",
+          "url": "https://doi.org/10.1038/s44318-025-00573-3"
+        }
+      ]
     }
   ]
 }
