@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  issues:
+    types: [opened, reopened, edited]
   # Updates the public featured story from the approved library each morning.
   # Scheduling is best-effort on GitHub's runners, not guaranteed exact time.
   schedule:
@@ -16,12 +18,15 @@ permissions:
   issues: read
 
 concurrency:
-  group: public-site-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'issues' && (github.event.issue.user.login != 'davidwpace' || github.event.sender.login != 'davidwpace' || !contains(github.event.issue.title, 'EDITORIAL DRAFT')) && format('ignored-issue-{0}', github.run_id) || format('public-site-{0}', github.ref) }}
+  cancel-in-progress: false
 
 jobs:
   validate:
     name: Catalog & syntax checks
+    if: github.event_name != 'issues' || (github.event.issue.user.login == 'davidwpace' && github.event.sender.login == 'davidwpace' && contains(github.event.issue.title, 'EDITORIAL DRAFT'))
+    outputs:
+      receipts: ${{ steps.receipt_manifest.outputs.receipts }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -68,6 +73,12 @@ jobs:
         run: python3 -m unittest discover -s scripts -p "test_publications.py"
       - name: Build only approved public files and check internal links
         run: python3 scripts/prepare_pages.py
+      - name: Test publication receipts
+        run: python3 -m unittest discover -s scripts -p "test_publication_receipts.py"
+      - name: Capture exact public draft fingerprints
+        if: github.event_name != 'pull_request'
+        id: receipt_manifest
+        run: python3 scripts/publication_receipts.py manifest >> "$GITHUB_OUTPUT"
       - name: Install browser QA dependency
         run: npm install --no-save playwright@1.62.1
       - name: Install browser QA runtime
@@ -108,3 +119,22 @@ jobs:
         # propagation/cache behavior before promoting to a required check.
         continue-on-error: false
         run: python3 scripts/smoke_pages.py "${{ steps.deployment.outputs.page_url }}"
+
+  receipts:
+    name: Verify every public draft and record publication receipts
+    if: github.event_name != 'pull_request' && vars.PAGES_ACTIONS_READY == 'true'
+    needs: [validate, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact deployed pages before acknowledging issues
+        env:
+          RECEIPTS: ${{ needs.validate.outputs.receipts }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/publication_receipts.py reconcile
