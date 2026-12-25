@@ -17,3 +17,9 @@ main>section:not(.article-grid){margin-top:34px}.takeaway{padding:12px 16px;back
 @media(prefers-color-scheme:dark){:root{--article-ink:#e0eae4;--article-muted:#b4c8bd;--article-paper:#112623;--article-line:#35514a}.article-card{background:#18332d}a{color:#86d5bb}.lede,.hook,.eyebrow{color:#b4c8bd}.publication-tools button,.publication-tools a,input,select{background:#193a30;color:#dcf0e6;border-color:#547569}.warning,.collection-note{background:#433a24;color:#f6e2bc}.takeaway{background:#203e32}}
 @media print{body{max-width:100%!important;background:white!important;color:black!important}nav,button,.publication-tools,#speech-status,#publication-status,footer{display:none!important}a{color:black!important}.warning{border:1px solid #777;background:white}}
 
+
+/* Keep long titles and controls inside the viewport at large text sizes. */
+body{overflow-wrap:anywhere}
+.article-grid,.article-filters{min-width:0}
+.article-card,.article-filters>*{min-width:0;max-width:100%;box-sizing:border-box}
+@media(max-width:620px){.article-grid,.article-filters{grid-template-columns:minmax(0,1fr)}}
