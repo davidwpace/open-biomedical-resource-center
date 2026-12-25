@@ -25,7 +25,7 @@ def add_existing_article_tools(destination, path, title, review_url):
     if 'id="reading"' in page:
         raise ValueError("Article already has a reading wrapper")
     sample = template(title, "", "../", article_path=path)
-    controls = sample[sample.index('<div aria-label="Read aloud">'):sample.index('<main id="reading">')]
+    controls = sample[sample.index('<div role="region" aria-label="Read aloud">'):sample.index('<main id="reading">')]
     page = page.replace("</head>", '<link rel="canonical" href="' + BASE + path + '"><link rel="stylesheet" href="../assets/publications.css"><script src="../assets/listen.js" defer></script><script src="../assets/publications.js" defer></script></head>', 1)
     page = re.sub(r"(<main\b[^>]*>)", lambda m: controls + m[1] + '<div id="reading">', page, count=1)
     note = (
